@@ -1,0 +1,166 @@
+---
+import FormattedDate from './FormattedDate.astro';
+
+const {
+	title,
+	pubDate,
+	updatedDate,
+	questions,
+	concepts,
+	references,
+	status,
+	origin,
+	from = 'default',
+} = Astro.props;
+
+const showDate = from === 'archive' || from === 'default';
+const showQuestion = from === 'question' || from === 'archive';
+const showReferences = from === 'figure' || from === 'archive';
+
+const statusIcon = {
+	'萌芽': '🌱',
+	'整理中': '📝',
+	'思考中': '🤔',
+	'暫時結論': '📖',
+	'重新修正': '🔄',
+}[status] ?? '';
+---
+
+<section class="thought-cover">
+	<h1>{title}</h1>
+
+	{status && (
+		<div class="status-badge">
+			{statusIcon} {status}
+		</div>
+	)}
+
+	{origin && (
+		<div class="preface">
+			<div class="cover-label">寫在前面</div>
+			<p>{origin}</p>
+		</div>
+	)}
+
+	{showDate && (
+		<div class="cover-section">
+			<div class="cover-label">書寫時間</div>
+			<div class="cover-content">
+				<FormattedDate date={pubDate} />
+				{
+					updatedDate && (
+						<div class="last-updated-on">
+							最後更新：<FormattedDate date={updatedDate} />
+						</div>
+					)
+				}
+			</div>
+		</div>
+	)}
+
+	{showQuestion && questions && (
+		<div class="cover-section">
+			<div class="cover-label">問題</div>
+			<div class="cover-content">
+				{questions.join('、')}
+			</div>
+		</div>
+	)}
+
+	{concepts && (
+		<div class="cover-section">
+			<div class="cover-label">概念</div>
+			<div class="cover-tags">
+				{concepts.map((concept) => (
+					<span class="cover-tag">{concept}</span>
+				))}
+			</div>
+		</div>
+	)}
+
+	{showReferences && references && (
+		<div class="cover-section">
+			<div class="cover-label">相關脈絡</div>
+			<div class="cover-content">
+				{references.join('、')}
+			</div>
+		</div>
+	)}
+
+	<div class="read-start">開始閱讀 ↓</div>
+</section>
+
+<style>
+	.thought-cover {
+		width: 760px;
+		max-width: calc(100% - 2em);
+		margin: 4rem auto 3rem;
+		padding: 3rem 0;
+		border-top: 1px solid #ddd;
+		border-bottom: 1px solid #ddd;
+	}
+
+	.thought-cover h1 {
+		font-size: 2.8rem;
+		line-height: 1.25;
+		margin: 0 0 1.5rem;
+	}
+
+	.status-badge {
+		display: inline-block;
+		margin-bottom: 2rem;
+		padding: 0.35rem 0.75rem;
+		border: 1px solid #ccc;
+		border-radius: 999px;
+		color: rgb(var(--gray));
+		font-size: 0.9rem;
+	}
+
+	.preface {
+		margin: 2rem 0;
+		padding: 1.5rem 0;
+		border-top: 1px solid #eee;
+		border-bottom: 1px solid #eee;
+	}
+
+	.preface p {
+		margin: 0.5rem 0 0;
+		line-height: 1.9;
+		font-size: 1.05rem;
+	}
+
+	.cover-section {
+		margin-top: 1.5rem;
+	}
+
+	.cover-label {
+		margin-bottom: 0.4rem;
+		color: rgb(var(--gray));
+		font-size: 0.85rem;
+		letter-spacing: 0.08em;
+	}
+
+	.cover-content {
+		line-height: 1.8;
+	}
+
+	.cover-tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+
+	.cover-tag {
+		padding: 0.25rem 0.6rem;
+		border: 1px solid #ddd;
+		border-radius: 999px;
+		font-size: 0.9rem;
+		color: rgb(var(--gray-dark));
+	}
+
+	.read-start {
+		margin-top: 3rem;
+		color: rgb(var(--gray));
+		font-size: 0.95rem;
+	}
+</style>

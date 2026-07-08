@@ -1,0 +1,92 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
+import { getCollection } from 'astro:content';
+
+const posts = (await getCollection('blog')).filter((post) => !post.data.draft);
+
+const referenceMap = new Map<string, number>();
+
+for (const post of posts) {
+	const references = post.data.references ?? [];
+
+	for (const reference of references) {
+		referenceMap.set(reference, (referenceMap.get(reference) ?? 0) + 1);
+	}
+}
+
+const references = [...referenceMap.entries()].sort((a, b) => b[1] - a[1]);
+---
+
+<html lang="zh-TW">
+	<head>
+		<BaseHead title={`人物書架 | ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
+	</head>
+
+	<body>
+		<Header />
+
+		<main class="container">
+			<h1>人物書架</h1>
+
+			<p>
+				有些思想，<br />
+				是與他人的思想同行時慢慢形成的。
+			</p>
+
+			<section class="reference-list">
+				{references.map(([reference, count]) => (
+					<div class="reference-item">
+						<h2>
+							<a href={`/figure/${encodeURIComponent(reference)}`}>
+								{reference}
+							</a>
+						</h2>
+
+						<p>{count} 篇文章</p>
+					</div>
+				))}
+			</section>
+		</main>
+
+		<Footer />
+	</body>
+</html>
+
+<style>
+	.container {
+		width: 760px;
+		max-width: calc(100% - 2rem);
+		margin: 4rem auto;
+	}
+
+	.container p {
+		color: rgb(var(--gray));
+		line-height: 1.9;
+	}
+
+	.reference-list {
+		margin-top: 4rem;
+	}
+
+	.reference-item {
+		padding: 2rem 0;
+		border-top: 1px solid #e5e5e5;
+	}
+
+	.reference-item h2 {
+		margin: 0;
+		font-size: 1.4rem;
+	}
+
+	.reference-item a {
+		color: inherit;
+		text-decoration: none;
+	}
+
+	.reference-item a:hover {
+		text-decoration: underline;
+	}
+</style>

@@ -1,0 +1,101 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+const posts = (await getCollection('blog'))
+	.filter((post) => !post.data.draft);
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
+import { getCollection } from 'astro:content';
+const questionMap = new Map<string, number>();
+
+for (const post of posts) {
+	const questions = post.data.questions ?? [];
+
+	for (const question of questions) {
+		questionMap.set(
+			question,
+			(questionMap.get(question) ?? 0) + 1
+		);
+	}
+}
+
+const questions = [...questionMap.entries()]
+	.sort((a, b) => b[1] - a[1]);
+---
+
+<html lang="zh-TW">
+<head>
+    <BaseHead
+        title={`問題 | ${SITE_TITLE}`}
+        description={SITE_DESCRIPTION}
+    />
+</head>
+
+<body>
+
+<Header />
+
+<main class="container">
+
+<h1>從一個問題開始</h1>
+
+<p>
+有些問題，
+值得花上很長一段時間思考。
+</p>
+<section class="question-list">
+
+	{
+		questions.map(([question, count]) => (
+			<div class="question-item">
+
+				<h2>
+          <a href={`/question/${encodeURIComponent(question)}`}>
+            {question}
+          </a>
+        </h2>
+
+         <p>{count} 篇文章</p>
+
+			</div>
+		))
+	}
+
+</section>
+</main>
+
+<Footer />
+
+</body>
+</html>
+
+<style>
+.container{
+    width:760px;
+    max-width:calc(100% - 2rem);
+    margin:4rem auto;
+}
+
+.container p{
+    color:rgb(var(--gray));
+    line-height:1.9;
+}
+.question-list{
+	margin-top:4rem;
+}
+
+.question-item{
+	padding:2rem 0;
+	border-top:1px solid #e5e5e5;
+}
+
+.question-item h2{
+	margin:0;
+	font-size:1.4rem;
+}
+
+.question-item p{
+	margin-top:.4rem;
+	color:rgb(var(--gray));
+}
+</style>
